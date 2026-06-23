@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Path Variable Hardening input check helper
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    // Primary Households matches (simulated sandbox space)
+    match /households/{householdId} {
+      allow get: if isValidId(householdId);
+
+      match /transactions/{transactionId} {
+        allow read, list: if isValidId(householdId);
+        allow create, update: if isValidId(householdId) && isValidTransaction(request.resource.data);
+        allow delete: if isValidId(householdId);
+      }
+
+      match /config/{configType} {
+        allow read, get: if isValidId(householdId);
+        allow write: if isValidId(householdId) && isValidConfig(configType, request.resource.data);
+      }
+    }
+
+    // Validates individual Transaction schema structure
+    function isValidTransaction(data) {
+      return data.id is string
+        && data.id.size() <= 128
+        && data.merchant is string
+        && data.merchant.size() <= 200
+        && data.amount is number
+        && data.amount >= 0
+        && data.category is string
+        && data.method is string
+        && data.timestamp is string
+        && data.user is string;
+    }
+
+    // Configuration routing schema validations
+    function isValidConfig(type, data) {
+      return type == 'budget' 
+        ? isValidBudget(data) 
+        : (type == 'streaks' || type == 'insights' ? isValidListConfig(data) : false);
+    }
+
+    // Validates Budget configurations
+    function isValidBudget(data) {
+      return data.grossIncome is number
+        && data.savingsGoal is number
+        && data.netOperationalLimit is number
+        && data.alertThreshold is number
+        && data.leakVelocityLimit is number
+        && data.categoryAllocations is map;
+    }
+
+    // Validates wrapping lists (Streaks and Insights arrays)
+    function isValidListConfig(data) {
+      return data.list is list && data.list.size() <= 100;
+    }
+  }
+}

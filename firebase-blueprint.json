@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An individual financial transaction logged in the shared ledger.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "merchant": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "method": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "user": { "type": "string" },
+        "rawSmsPayload": { "type": "string" },
+        "isAnomalous": { "type": "boolean" }
+      },
+      "required": ["id", "merchant", "amount", "category", "method", "timestamp", "user"]
+    },
+    "HouseholdBudget": {
+      "title": "HouseholdBudget",
+      "description": "The current shared budget configuration and metrics.",
+      "type": "object",
+      "properties": {
+        "grossIncome": { "type": "number" },
+        "savingsGoal": { "type": "number" },
+        "netOperationalLimit": { "type": "number" },
+        "alertThreshold": { "type": "number" },
+        "leakVelocityLimit": { "type": "number" },
+        "categoryAllocations": { "type": "object" }
+      },
+      "required": ["grossIncome", "savingsGoal", "netOperationalLimit", "alertThreshold", "leakVelocityLimit", "categoryAllocations"]
+    },
+    "StreaksList": {
+      "title": "StreaksList",
+      "description": "The wrapper containing active gamification streaks for the couple.",
+      "type": "object",
+      "properties": {
+        "list": { "type": "array" }
+      },
+      "required": ["list"]
+    },
+    "InsightsList": {
+      "title": "InsightsList",
+      "description": "The wrapper containing real-time and fallback behavioral spend insights.",
+      "type": "object",
+      "properties": {
+        "list": { "type": "array" }
+      },
+      "required": ["list"]
+    }
+  },
+  "firestore": {
+    "/households/{householdId}/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "List of shared credit card/UPI transactions."
+    },
+    "/households/{householdId}/config/budget": {
+      "schema": "HouseholdBudget",
+      "description": "The primary budget configurations."
+    },
+    "/households/{householdId}/config/streaks": {
+      "schema": "StreaksList",
+      "description": "Gamification status levels and streak tracking."
+    },
+    "/households/{householdId}/config/insights": {
+      "schema": "InsightsList",
+      "description": "Gemini AI-generated and fallback behavioral recommendations."
+    }
+  }
+}

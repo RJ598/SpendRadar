@@ -1,0 +1,6 @@
+{
+  "name": "Spend Radar",
+  "description": "An AI-powered personal finance platform designed for couples to track expenses and align on shared budgets in real time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
